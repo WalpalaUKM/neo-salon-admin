@@ -1,15 +1,109 @@
-import { ProductCard } from "@/components/productCard";
+"use client";
+
+import { useState, type SubmitEvent } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ModeToggle } from "@/components/ui/theam-switch";
+import toast from "react-hot-toast";
+import { login } from "@/lib/api";
 
 export default function Home() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleLogin(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      const data = await login({ email, password });
+      console.log(data);
+      toast.success(data?.massage || data?.message || "Login successful");
+
+      window.location.href = "/dashboard"; // Redirect to dashboard after successful login
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Something went wrong";
+      console.error(message);
+      toast.error(message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
-    <div className="w-[750px] h-[750px] bg-pink-600">
-      <div className="w-[650px] h-[650px] bg-yellow-500  flex items-center justify-center">
-        <div className="w-[120px] h-[120px] bg-green-500"></div>
-        <div className="w-[120px] h-[120px] bg-blue-500 fixed top-[10px] right-[5px]"></div>
-        <div className="w-[120px] h-[120px] bg-red-500"></div>
-        <div className="w-[120px] h-[120px] bg-purple-500"></div>
-        <div className="w-[120px] h-[120px] bg-white "></div>
+    <>
+      <div>
+        <ModeToggle />
       </div>
-    </div>
+
+      <div className=" h-screen bg-background text-foreground flex justify-center items-center">
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <CardTitle className="align-center text-center text-xl font-semibold">
+              Login to your account
+            </CardTitle>
+            <CardDescription className="align-center text-center">
+              Enter your email below to login to your account
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form id="login-form" onSubmit={handleLogin}>
+              <div className="flex flex-col gap-6">
+                <div className="grid gap-2">
+                  <Label htmlFor="email-spacing">Email</Label>
+                  <Input
+                    id="email-spacing"
+                    type="email"
+                    placeholder="m@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <div className="flex items-center">
+                    <Label htmlFor="password-spacing">Password</Label>
+                    <a
+                      href="#"
+                      className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                    >
+                      Forgot your password?
+                    </a>
+                  </div>
+                  <Input
+                    id="password-spacing"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+            </form>
+          </CardContent>
+          <CardFooter className="flex-col gap-2">
+            <Button
+              type="submit"
+              form="login-form"
+              className="w-full"
+              disabled={isLoading}
+            >
+              {isLoading ? "Logging in..." : "Login"}
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    </>
   );
 }
