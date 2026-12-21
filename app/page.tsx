@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -14,9 +15,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ModeToggle } from "@/components/ui/theam-switch";
 import toast from "react-hot-toast";
-import { login } from "@/lib/api";
+import api from "@/lib/api";
 
 export default function Home() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -26,11 +28,21 @@ export default function Home() {
     setIsLoading(true);
 
     try {
-      const data = await login({ email, password });
-      console.log(data);
-      toast.success(data?.massage || data?.message || "Login successful");
+      const response = await api.post("/api/auth", {
+        email,
+        password,
+      });
 
-      window.location.href = "/dashboard"; // Redirect to dashboard after successful login
+      const role = response.data?.role;
+      if (typeof role === "string" && role.trim().toUpperCase() === "ADMIN") {
+        toast.success(response.data?.massage || "Login Successful");
+        router.push("/dashboard");
+      } else {
+        const deniedMessage =
+          "You do not have permission to access the dashboard.";
+        console.error(deniedMessage, response.data);
+        toast.error(deniedMessage);
+      }
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Something went wrong";
